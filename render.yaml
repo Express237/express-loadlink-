@@ -1,0 +1,30 @@
+# Déploiement sur Render : "New +" > "Blueprint" > choisir le dépôt contenant ce fichier.
+# Vérifiez les offres et tarifs actuels de Render : les formules "free" sont limitées
+# (la base gratuite expire après un délai) et ne conviennent pas à une vraie production.
+services:
+  - type: web
+    name: express-loadlink-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SECRET
+        generateValue: true        # généré une fois par Render, à ne jamais changer
+      - key: CORS_ORIGIN
+        sync: false                # à saisir : l'adresse de votre site, ex. https://expressloadlink.example.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: express-loadlink-db
+          property: connectionString
+
+databases:
+  - name: express-loadlink-db
+    plan: free
+    databaseName: expressloadlink
+    user: expressloadlink
